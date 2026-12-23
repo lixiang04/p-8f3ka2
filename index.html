@@ -1,0 +1,1008 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="description" content="把想一起完成的事，一件一件点亮。" />
+    <link rel="icon" href="data:," />
+    <title>她的心愿清单</title>
+    <style>
+      :root {
+        --ink: #fff6e9;
+        --ink-soft: rgba(255, 240, 220, 0.78);
+        --ink-faint: rgba(255, 240, 220, 0.55);
+        --gold: #ffcf87;
+        --coral: #ff9a6b;
+        --rose: #f2a7c3;
+        --glass: rgba(255, 248, 238, 0.09);
+        --glass-strong: rgba(30, 32, 64, 0.72);
+        --line: rgba(255, 238, 214, 0.2);
+        --danger: #ff9d9d;
+        --serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+        --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        font-family: var(--sans);
+        color: var(--ink);
+        background: #141a3d;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        overflow-x: hidden;
+      }
+      button, input, textarea, select { font: inherit; }
+      button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+
+      /* ---------- 黄昏夜空 ---------- */
+      .sky {
+        position: fixed; inset: 0; z-index: 0; pointer-events: none;
+        background:
+          radial-gradient(120% 55% at 50% 108%, rgba(255, 154, 107, 0.55) 0%, rgba(255, 154, 107, 0) 55%),
+          radial-gradient(90% 45% at 82% 96%, rgba(242, 167, 195, 0.35) 0%, rgba(242, 167, 195, 0) 60%),
+          linear-gradient(180deg, #0d1233 0%, #1b2150 34%, #3d3468 58%, #8a5570 78%, #d97e63 100%);
+      }
+      .sun {
+        position: fixed; z-index: 0; pointer-events: none;
+        width: 190px; height: 190px; border-radius: 50%;
+        right: 6vw; bottom: 7vh;
+        background: radial-gradient(circle, rgba(255, 214, 150, 0.95) 0%, rgba(255, 170, 110, 0.55) 42%, rgba(255, 154, 107, 0) 72%);
+        filter: blur(2px);
+      }
+      .sea {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 0; pointer-events: none;
+        height: 16vh; min-height: 84px;
+        background: linear-gradient(180deg, rgba(20, 26, 61, 0) 0%, rgba(13, 18, 51, 0.55) 45%, rgba(9, 12, 38, 0.92) 100%);
+      }
+      .sea svg { position: absolute; left: 0; right: 0; top: -14px; width: 100%; height: 28px; display: block; }
+      #stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+      #stars span {
+        position: absolute; border-radius: 50%; background: #fff3d9;
+        animation: twinkle 3.6s ease-in-out infinite;
+      }
+      @keyframes twinkle {
+        0%, 100% { opacity: 0.25; transform: scale(0.85); }
+        50% { opacity: 1; transform: scale(1.25); }
+      }
+
+      .wrap {
+        position: relative; z-index: 1;
+        max-width: 680px; margin: 0 auto;
+        padding: 28px 18px 72px;
+      }
+      [hidden] { display: none !important; }
+
+      /* ---------- 标题 ---------- */
+      .masthead { text-align: center; padding: 18px 6px 6px; }
+      .masthead .ornament { color: var(--gold); display: flex; justify-content: center; margin-bottom: 10px; }
+      h1 {
+        margin: 0; font-family: var(--serif); font-weight: 600;
+        font-size: clamp(32px, 8.5vw, 44px); letter-spacing: 0.14em; text-indent: 0.14em;
+        color: var(--ink); text-shadow: 0 2px 24px rgba(255, 170, 110, 0.35);
+      }
+      .subtitle { margin: 12px 0 0; font-size: 15px; line-height: 1.7; letter-spacing: 0.06em; color: var(--ink-soft); }
+
+      /* ---------- 口令 ---------- */
+      .lock-card {
+        margin: 34px auto 0; max-width: 420px;
+        background: var(--glass); border: 1px solid var(--line); border-radius: 24px;
+        padding: 28px 24px 24px;
+        backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+        box-shadow: 0 24px 60px rgba(5, 8, 30, 0.45);
+      }
+      .lock-card label { display: block; font-size: 14px; letter-spacing: 0.18em; color: var(--ink-soft); margin-bottom: 10px; }
+      .field {
+        width: 100%; border: 1px solid var(--line); border-radius: 14px;
+        background: rgba(13, 18, 51, 0.45); color: var(--ink);
+        padding: 13px 16px; font-size: 16px; line-height: 1.5; outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+      }
+      .field::placeholder { color: var(--ink-faint); }
+      .field:focus { border-color: rgba(255, 207, 135, 0.75); box-shadow: 0 0 0 3px rgba(255, 207, 135, 0.18); }
+      textarea.field { resize: vertical; min-height: 76px; }
+      input[type="date"].field { color-scheme: dark; }
+      .primary-btn {
+        width: 100%; margin-top: 16px; border: 0; border-radius: 14px; min-height: 52px;
+        font-size: 16px; font-weight: 600; letter-spacing: 0.22em; text-indent: 0.22em; color: #40220f;
+        background: linear-gradient(120deg, #ffd97d, #ffab73 55%, #ff8f6b);
+        box-shadow: 0 12px 30px rgba(255, 150, 90, 0.35);
+        transition: transform 0.15s, opacity 0.2s;
+      }
+      .primary-btn:active { transform: scale(0.985); }
+      .primary-btn:disabled { opacity: 0.6; cursor: default; }
+      .lock-note { margin: 18px 0 0; text-align: center; font-size: 13px; letter-spacing: 0.08em; color: var(--ink-faint); }
+      .error-text { margin: 12px 0 0; font-size: 14px; line-height: 1.6; color: var(--danger); text-align: center; }
+      .shake { animation: shake 0.4s ease; }
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-7px); }
+        55% { transform: translateX(6px); }
+        80% { transform: translateX(-3px); }
+      }
+
+      /* ---------- 进度 ---------- */
+      .progress-card {
+        margin-top: 26px; padding: 20px 22px;
+        background: var(--glass); border: 1px solid var(--line); border-radius: 22px;
+        backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+        box-shadow: 0 18px 44px rgba(5, 8, 30, 0.38);
+      }
+      .progress-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+      .progress-label { font-size: 14px; letter-spacing: 0.14em; color: var(--ink-soft); }
+      .progress-num { font-family: var(--serif); font-size: 26px; color: var(--gold); letter-spacing: 0.04em; white-space: nowrap; }
+      .progress-num small { font-size: 15px; color: var(--ink-faint); }
+      .progress-track { margin-top: 14px; height: 8px; border-radius: 99px; background: rgba(13, 18, 51, 0.55); overflow: hidden; }
+      .progress-fill {
+        height: 100%; width: 0%; border-radius: 99px;
+        background: linear-gradient(90deg, #ffd97d, #ffab73, #ff8f6b);
+        box-shadow: 0 0 14px rgba(255, 180, 110, 0.65);
+        transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .progress-foot { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .progress-pct { font-size: 13px; color: var(--ink-faint); letter-spacing: 0.06em; }
+      .sync-status {
+        border: 0; background: none; padding: 4px 2px; min-height: 32px;
+        font-size: 13px; color: var(--ink-faint); letter-spacing: 0.05em; text-align: right;
+      }
+      .sync-status.is-error { color: var(--danger); text-decoration: underline; text-underline-offset: 3px; }
+
+      /* ---------- 筛选与添加 ---------- */
+      .toolbar { margin-top: 22px; display: flex; flex-direction: column; gap: 14px; }
+      .tabs {
+        display: flex; padding: 4px; gap: 4px; border-radius: 99px;
+        background: rgba(13, 18, 51, 0.5); border: 1px solid var(--line);
+        backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      }
+      .tabs button {
+        flex: 1; border: 0; border-radius: 99px; background: transparent; min-height: 44px;
+        font-size: 15px; letter-spacing: 0.08em; color: var(--ink-soft);
+        transition: background 0.2s, color 0.2s;
+      }
+      .tabs button .count { font-size: 12px; color: var(--ink-faint); margin-left: 4px; }
+      .tabs button[aria-selected="true"] {
+        background: linear-gradient(120deg, rgba(255, 217, 125, 0.92), rgba(255, 171, 115, 0.92));
+        color: #40220f; font-weight: 600;
+      }
+      .tabs button[aria-selected="true"] .count { color: rgba(64, 34, 15, 0.65); }
+      .add-btn {
+        width: 100%; min-height: 54px; border-radius: 16px;
+        border: 1px dashed rgba(255, 207, 135, 0.55);
+        background: rgba(255, 207, 135, 0.08); color: var(--gold);
+        font-size: 16px; font-weight: 600; letter-spacing: 0.18em; text-indent: 0.18em;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        transition: background 0.2s, transform 0.15s;
+      }
+      .add-btn:active { transform: scale(0.99); background: rgba(255, 207, 135, 0.16); }
+
+      /* ---------- 心愿卡片 ---------- */
+      .wish-list { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+      .wish {
+        display: flex; gap: 14px; padding: 18px;
+        background: var(--glass); border: 1px solid var(--line); border-radius: 20px;
+        backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+        box-shadow: 0 14px 36px rgba(5, 8, 30, 0.34);
+        animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      @keyframes rise {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .star-btn {
+        flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%;
+        border: 1px solid var(--line); background: rgba(13, 18, 51, 0.4);
+        display: grid; place-items: center; color: rgba(255, 240, 220, 0.45);
+        transition: color 0.25s, border-color 0.25s, box-shadow 0.25s, transform 0.15s;
+      }
+      .star-btn:active { transform: scale(0.92); }
+      .star-btn svg { width: 24px; height: 24px; }
+      .wish.is-done .star-btn {
+        color: var(--gold); border-color: rgba(255, 207, 135, 0.7);
+        box-shadow: 0 0 18px rgba(255, 196, 110, 0.55), inset 0 0 12px rgba(255, 196, 110, 0.25);
+      }
+      .wish.just-done .star-btn { animation: star-pop 0.6s cubic-bezier(0.22, 1.4, 0.36, 1); }
+      @keyframes star-pop {
+        0% { transform: scale(0.7) rotate(-14deg); }
+        55% { transform: scale(1.28) rotate(8deg); }
+        100% { transform: scale(1) rotate(0); }
+      }
+      .wish-body { flex: 1; min-width: 0; }
+      .wish-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .cat-tag {
+        display: inline-flex; align-items: center; gap: 6px;
+        font-size: 12px; letter-spacing: 0.1em; color: var(--ink-soft);
+        padding: 3px 10px; border-radius: 99px;
+        background: rgba(13, 18, 51, 0.42); border: 1px solid rgba(255, 238, 214, 0.14);
+      }
+      .cat-dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; }
+      .wish-date { font-size: 12.5px; color: var(--ink-faint); letter-spacing: 0.04em; }
+      .wish-date.soon { color: var(--gold); }
+      .wish-title {
+        margin: 8px 0 0; font-size: 18px; line-height: 1.55; font-weight: 600;
+        letter-spacing: 0.03em; overflow-wrap: anywhere;
+      }
+      .wish.is-done .wish-title { color: var(--ink-soft); text-decoration: line-through; text-decoration-color: rgba(255, 207, 135, 0.65); text-decoration-thickness: 1.5px; }
+      .wish-note { margin: 6px 0 0; font-size: 14px; line-height: 1.75; color: var(--ink-soft); overflow-wrap: anywhere; white-space: pre-wrap; }
+      .done-line { margin: 8px 0 0; font-size: 13px; letter-spacing: 0.06em; color: var(--gold); }
+      .wish-actions { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+      .mini-btn {
+        min-height: 38px; padding: 6px 14px; border-radius: 99px;
+        border: 1px solid rgba(255, 238, 214, 0.18); background: rgba(13, 18, 51, 0.35);
+        font-size: 13px; letter-spacing: 0.08em; color: var(--ink-soft);
+      }
+      .mini-btn.danger { color: rgba(255, 176, 176, 0.9); }
+
+      .empty {
+        margin-top: 18px; text-align: center; padding: 44px 26px 40px;
+        background: var(--glass); border: 1px solid var(--line); border-radius: 22px;
+        backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      }
+      .empty .ornament { color: var(--gold); display: flex; justify-content: center; opacity: 0.9; }
+      .empty h2 { margin: 16px 0 0; font-family: var(--serif); font-size: 21px; font-weight: 600; letter-spacing: 0.1em; }
+      .empty p { margin: 12px auto 0; max-width: 380px; font-size: 14.5px; line-height: 1.85; color: var(--ink-soft); }
+      .empty .primary-btn { max-width: 300px; margin-left: auto; margin-right: auto; }
+
+      .foot-note { margin: 34px 0 0; text-align: center; font-size: 13px; letter-spacing: 0.22em; text-indent: 0.22em; color: var(--ink-faint); }
+
+      /* ---------- 弹层 ---------- */
+      .overlay {
+        position: fixed; inset: 0; z-index: 20;
+        background: rgba(7, 10, 32, 0.62);
+        backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+        display: flex; align-items: flex-end; justify-content: center;
+        padding: 0;
+        animation: fade 0.22s ease both;
+      }
+      @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+      .sheet {
+        width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto;
+        background: var(--glass-strong); border: 1px solid var(--line);
+        border-radius: 26px 26px 0 0; padding: 26px 22px calc(22px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+        box-shadow: 0 -18px 60px rgba(5, 8, 30, 0.55);
+        animation: sheet-up 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      @keyframes sheet-up { from { transform: translateY(36px); opacity: 0.4; } to { transform: translateY(0); opacity: 1; } }
+      @media (min-width: 640px) {
+        .overlay { align-items: center; padding: 24px; }
+        .sheet { border-radius: 26px; padding-bottom: 26px; }
+      }
+      .sheet h2 { margin: 0; font-family: var(--serif); font-size: 22px; font-weight: 600; letter-spacing: 0.12em; text-align: center; }
+      .form-group { margin-top: 20px; }
+      .form-group > label, .form-group > .group-label {
+        display: block; font-size: 13.5px; letter-spacing: 0.16em; color: var(--ink-soft); margin-bottom: 9px;
+      }
+      .form-group .optional { color: var(--ink-faint); letter-spacing: 0.04em; font-size: 12.5px; }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .chip {
+        min-height: 42px; padding: 8px 16px; border-radius: 99px;
+        border: 1px solid var(--line); background: rgba(13, 18, 51, 0.4);
+        color: var(--ink-soft); font-size: 14px; letter-spacing: 0.08em;
+        display: inline-flex; align-items: center; gap: 7px;
+        transition: background 0.2s, color 0.2s, border-color 0.2s;
+      }
+      .chip[aria-pressed="true"] {
+        background: linear-gradient(120deg, rgba(255, 217, 125, 0.95), rgba(255, 171, 115, 0.95));
+        color: #40220f; font-weight: 600; border-color: transparent;
+      }
+      .date-row { display: flex; gap: 10px; align-items: stretch; }
+      .date-row .field { flex: 1; min-width: 0; }
+      .clear-date {
+        flex: 0 0 auto; border-radius: 14px; padding: 0 16px;
+        border: 1px solid var(--line); background: rgba(13, 18, 51, 0.4);
+        color: var(--ink-soft); font-size: 13.5px; letter-spacing: 0.06em;
+      }
+      .sheet-actions { margin-top: 26px; display: flex; gap: 12px; }
+      .ghost-btn {
+        flex: 1; min-height: 52px; border-radius: 14px;
+        border: 1px solid var(--line); background: transparent; color: var(--ink-soft);
+        font-size: 15px; letter-spacing: 0.18em; text-indent: 0.18em;
+      }
+      .sheet-actions .primary-btn { flex: 1.4; width: auto; margin-top: 0; }
+      .confirm-text { margin: 16px 0 0; text-align: center; font-size: 15px; line-height: 1.8; color: var(--ink-soft); overflow-wrap: anywhere; }
+      .danger-btn {
+        flex: 1.4; min-height: 52px; border: 0; border-radius: 14px;
+        background: linear-gradient(120deg, #ff9d9d, #ff7d7d); color: #4a1010;
+        font-size: 15px; font-weight: 600; letter-spacing: 0.18em; text-indent: 0.18em;
+      }
+      .form-error { margin: 14px 0 0; font-size: 14px; color: var(--danger); text-align: center; }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sky" aria-hidden="true"></div>
+    <div id="stars" aria-hidden="true"></div>
+    <div class="sun" aria-hidden="true"></div>
+    <div class="sea" aria-hidden="true">
+      <svg viewBox="0 0 1440 28" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,16 C180,6 360,24 540,15 C720,6 900,24 1080,15 C1260,6 1360,20 1440,14 L1440,28 L0,28 Z" fill="rgba(13,18,51,0.35)"></path>
+      </svg>
+    </div>
+
+    <main class="wrap">
+      <!-- 口令 -->
+      <section id="lockView">
+        <div class="masthead">
+          <div class="ornament" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l2.9 6.1 6.7.8-5 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-5-4.6 6.7-.8z"/></svg>
+          </div>
+          <h1>她的心愿清单</h1>
+          <p class="subtitle">把想一起完成的事，一件一件点亮。</p>
+        </div>
+        <form class="lock-card" id="lockForm">
+          <label for="pwInput">口令</label>
+          <input class="field" id="pwInput" type="password" autocomplete="current-password"
+                 placeholder="输入口令" maxlength="64" enterkeyhint="go" />
+          <p class="error-text" id="lockError" hidden></p>
+          <button class="primary-btn" id="unlockBtn" type="submit">打开清单</button>
+          <p class="lock-note">这份清单，只属于你们两个人。</p>
+        </form>
+      </section>
+
+      <!-- 清单 -->
+      <section id="appView" hidden>
+        <div class="masthead">
+          <div class="ornament" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l2.9 6.1 6.7.8-5 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-5-4.6 6.7-.8z"/></svg>
+          </div>
+          <h1>她的心愿清单</h1>
+          <p class="subtitle">把想一起完成的事，一件一件点亮。</p>
+        </div>
+
+        <div class="progress-card">
+          <div class="progress-row">
+            <span class="progress-label">已经实现</span>
+            <span class="progress-num"><span id="doneCount">0</span><small> / <span id="totalCount">0</span> 件</small></span>
+          </div>
+          <div class="progress-track" role="progressbar" id="progressBar" aria-label="实现进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-foot">
+            <span class="progress-pct" id="progressPct"></span>
+            <button type="button" class="sync-status" id="syncStatus" disabled></button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="tabs" role="tablist" aria-label="筛选心愿">
+            <button type="button" role="tab" data-filter="pending" aria-selected="true">还没实现<span class="count" id="countPending"></span></button>
+            <button type="button" role="tab" data-filter="done" aria-selected="false">已实现<span class="count" id="countDone"></span></button>
+            <button type="button" role="tab" data-filter="all" aria-selected="false">全部<span class="count" id="countAll"></span></button>
+          </div>
+          <button type="button" class="add-btn" id="addBtn">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
+            添一个心愿
+          </button>
+        </div>
+
+        <ul class="wish-list" id="wishList"></ul>
+        <div class="empty" id="emptyState" hidden></div>
+
+        <p class="foot-note">一件一件来，不着急</p>
+      </section>
+    </main>
+
+    <!-- 添加 / 编辑 -->
+    <div class="overlay" id="formOverlay" hidden>
+      <form class="sheet" id="wishForm" novalidate>
+        <h2 id="formTitle">添一个心愿</h2>
+        <div class="form-group">
+          <label for="titleInput">心愿</label>
+          <input class="field" id="titleInput" type="text" maxlength="60"
+                 placeholder="比如：去海边看一次日落" enterkeyhint="next" />
+        </div>
+        <div class="form-group">
+          <span class="group-label" id="catLabel">分类</span>
+          <div class="chips" id="catChips" role="group" aria-labelledby="catLabel"></div>
+        </div>
+        <div class="form-group">
+          <label for="noteInput">备注 <span class="optional">（想写再写）</span></label>
+          <textarea class="field" id="noteInput" maxlength="300" placeholder="她当时是怎么说的，或者有什么小约定……"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="dateInput">想实现的日期 <span class="optional">（可以先不定）</span></label>
+          <div class="date-row">
+            <input class="field" id="dateInput" type="date" />
+            <button type="button" class="clear-date" id="clearDateBtn">不定了</button>
+          </div>
+        </div>
+        <p class="form-error" id="formError" hidden></p>
+        <div class="sheet-actions">
+          <button type="button" class="ghost-btn" id="cancelFormBtn">先不添了</button>
+          <button type="submit" class="primary-btn" id="saveFormBtn">记下来</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 删除确认 -->
+    <div class="overlay" id="confirmOverlay" hidden>
+      <div class="sheet" role="alertdialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+        <h2 id="confirmTitle">删掉这个心愿吗？</h2>
+        <p class="confirm-text" id="confirmText"></p>
+        <div class="sheet-actions">
+          <button type="button" class="ghost-btn" id="cancelDeleteBtn">留着吧</button>
+          <button type="button" class="danger-btn" id="confirmDeleteBtn">删掉</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        'use strict';
+
+        var STORE_URL = 'https://kvdb.io/6QspsW5C1P4cuFBD5SoGJ6/wishes';
+        var CATEGORIES = [
+          { name: '去的地方', color: '#7fd1c0' },
+          { name: '想吃的', color: '#ffb27d' },
+          { name: '想做的', color: '#ffd97d' },
+          { name: '想要的', color: '#f2a7c3' },
+          { name: '其他', color: '#b8c7ff' }
+        ];
+
+        var password = null;
+        var data = { wishes: [], updatedAt: 0 };
+        var filter = 'pending';
+        var editingId = null;
+        var deletingId = null;
+        var selectedCat = '想做的';
+        var justDoneId = null;
+        var saving = false;
+        var saveQueued = false;
+        var dirty = false;
+        var lastCipher = '';
+
+        function $(id) { return document.getElementById(id); }
+        var lockView = $('lockView'), appView = $('appView');
+        var pwInput = $('pwInput'), unlockBtn = $('unlockBtn'), lockError = $('lockError');
+        var wishList = $('wishList'), emptyState = $('emptyState');
+        var formOverlay = $('formOverlay'), confirmOverlay = $('confirmOverlay');
+        var syncStatus = $('syncStatus');
+
+        /* ---------- 星星 ---------- */
+        (function makeStars() {
+          var box = $('stars');
+          for (var i = 0; i < 85; i++) {
+            var s = document.createElement('span');
+            var size = Math.random() < 0.82 ? 2 : 3;
+            s.style.width = size + 'px';
+            s.style.height = size + 'px';
+            s.style.left = (Math.random() * 100) + '%';
+            s.style.top = (Math.random() * 62) + '%';
+            s.style.opacity = String(0.3 + Math.random() * 0.7);
+            s.style.animationDelay = (Math.random() * 3.6) + 's';
+            s.style.animationDuration = (2.6 + Math.random() * 2.6) + 's';
+            box.appendChild(s);
+          }
+        })();
+
+        /* ---------- 小工具 ---------- */
+        function esc(text) {
+          return String(text == null ? '' : text)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function uid() {
+          return Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+        }
+        function todayStr() {
+          var d = new Date();
+          var m = String(d.getMonth() + 1).padStart(2, '0');
+          var day = String(d.getDate()).padStart(2, '0');
+          return d.getFullYear() + '-' + m + '-' + day;
+        }
+        function parseDay(str) {
+          var p = String(str).split('-');
+          return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+        }
+        function fmtDay(str) {
+          if (!str) return '';
+          var d = parseDay(str);
+          if (isNaN(d.getTime())) return '';
+          var now = new Date();
+          if (d.getFullYear() === now.getFullYear()) {
+            return (d.getMonth() + 1) + '月' + d.getDate() + '日';
+          }
+          return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日';
+        }
+        function relDay(str) {
+          if (!str) return '';
+          var d = parseDay(str);
+          if (isNaN(d.getTime())) return '';
+          var now = new Date();
+          var startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          var diff = Math.round((d - startOfToday) / 86400000);
+          if (diff === 0) return '就是今天';
+          if (diff === 1) return '就是明天';
+          if (diff > 1) return '还有 ' + diff + ' 天';
+          if (diff === -1) return '昨天就到日子啦';
+          return '已经过了 ' + Math.abs(diff) + ' 天';
+        }
+        function catColor(name) {
+          for (var i = 0; i < CATEGORIES.length; i++) {
+            if (CATEGORIES[i].name === name) return CATEGORIES[i].color;
+          }
+          return '#b8c7ff';
+        }
+
+        /* ---------- 口令与内容保护 ---------- */
+        function b64encode(buf) {
+          var bytes = new Uint8Array(buf);
+          var bin = '';
+          var chunk = 0x8000;
+          for (var i = 0; i < bytes.length; i += chunk) {
+            bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+          }
+          return btoa(bin);
+        }
+        function b64decode(str) {
+          var bin = atob(str);
+          var bytes = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          return bytes;
+        }
+        function deriveKey(pw, salt) {
+          return crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey'])
+            .then(function (km) {
+              return crypto.subtle.deriveKey(
+                { name: 'PBKDF2', salt: salt, iterations: 200000, hash: 'SHA-256' },
+                km, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+            });
+        }
+        function encryptData(pw, obj) {
+          var salt = crypto.getRandomValues(new Uint8Array(16));
+          var iv = crypto.getRandomValues(new Uint8Array(12));
+          return deriveKey(pw, salt).then(function (key) {
+            return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key,
+              new TextEncoder().encode(JSON.stringify(obj)));
+          }).then(function (cipher) {
+            return JSON.stringify({ v: 1, salt: b64encode(salt), iv: b64encode(iv), data: b64encode(cipher) });
+          });
+        }
+        function decryptData(pw, text) {
+          var payload;
+          try { payload = JSON.parse(text); } catch (e) { return Promise.reject(e); }
+          return deriveKey(pw, b64decode(payload.salt)).then(function (key) {
+            return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64decode(payload.iv) }, key, b64decode(payload.data));
+          }).then(function (plain) {
+            return JSON.parse(new TextDecoder().decode(plain));
+          });
+        }
+
+        /* ---------- 远端读写 ---------- */
+        function fetchRemote() {
+          return fetch(STORE_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (res) {
+            if (res.status === 404) return null;
+            if (!res.ok) throw new Error('bad status');
+            return res.text();
+          });
+        }
+        function pushRemote(cipherText) {
+          return fetch(STORE_URL, { method: 'POST', body: cipherText }).then(function (res) {
+            if (!res.ok) throw new Error('bad status');
+          });
+        }
+
+        function setSync(text, isError) {
+          syncStatus.textContent = text;
+          syncStatus.classList.toggle('is-error', !!isError);
+          syncStatus.disabled = !isError;
+        }
+
+        function save() {
+          if (!password) return Promise.resolve();
+          if (saving) { saveQueued = true; return Promise.resolve(); }
+          saving = true;
+          dirty = true;
+          setSync('正在保存…', false);
+          var snapshot = JSON.stringify(data);
+          return encryptData(password, JSON.parse(snapshot)).then(function (cipherText) {
+            return pushRemote(cipherText).then(function () { lastCipher = cipherText; });
+          }).then(function () {
+            saving = false;
+            if (saveQueued) {
+              saveQueued = false;
+              return save();
+            }
+            dirty = false;
+            setSync('都保存好了', false);
+          }).catch(function () {
+            saving = false;
+            saveQueued = false;
+            dirty = true;
+            setSync('保存没成功，点这里再试一次', true);
+          });
+        }
+        syncStatus.addEventListener('click', function () { save(); });
+
+        function touch() {
+          data.updatedAt = Date.now();
+          render();
+          save();
+        }
+
+        /* ---------- 打开清单 ---------- */
+        function showLockError(msg) {
+          lockError.textContent = msg;
+          lockError.hidden = false;
+          var card = document.querySelector('.lock-card');
+          card.classList.remove('shake');
+          void card.offsetWidth;
+          card.classList.add('shake');
+        }
+        function enterApp() {
+          lockView.hidden = true;
+          appView.hidden = false;
+          render();
+          setSync('都保存好了', false);
+          // 打开一次就顺手重新保存，免得放久了过期
+          refreshOnOpen();
+        }
+        function refreshOnOpen() {
+          fetchRemote().then(function (text) {
+            if (text && text !== lastCipher) {
+              return decryptData(password, text).then(function (remote) {
+                if (remote && remote.updatedAt > data.updatedAt) {
+                  data = normalize(remote);
+                  render();
+                }
+                lastCipher = text;
+              }).catch(function () { /* 忽略，保留当前内容 */ });
+            }
+          }).catch(function () { /* 忽略 */ }).then(function () {
+            if (!dirty && !saving) save();
+          });
+        }
+        function normalize(obj) {
+          var wishes = (obj && Array.isArray(obj.wishes)) ? obj.wishes : [];
+          return { wishes: wishes, updatedAt: (obj && obj.updatedAt) || 0 };
+        }
+
+        function tryUnlock(rawPw, fromSession) {
+          var pw = String(rawPw || '').trim().toLowerCase();
+          if (!pw) {
+            if (!fromSession) showLockError('先输入口令吧。');
+            return Promise.resolve(false);
+          }
+          unlockBtn.disabled = true;
+          unlockBtn.textContent = '正在打开…';
+          lockError.hidden = true;
+
+          function done(ok) {
+            unlockBtn.disabled = false;
+            unlockBtn.textContent = '打开清单';
+            return ok;
+          }
+
+          return fetchRemote().then(function (text) {
+            if (text === null) {
+              // 还没有任何内容：等一小会儿再确认一次，避免误判
+              return new Promise(function (resolve) { setTimeout(resolve, 900); })
+                .then(fetchRemote)
+                .then(function (again) { return again; });
+            }
+            return text;
+          }).then(function (text) {
+            if (text === null) {
+              // 真的还没有内容，用这个口令建一份新的空清单
+              password = pw;
+              data = { wishes: [], updatedAt: Date.now() };
+              try { sessionStorage.setItem('wish-pw', pw); } catch (e) {}
+              enterApp();
+              return done(true);
+            }
+            return decryptData(pw, text).then(function (obj) {
+              password = pw;
+              data = normalize(obj);
+              lastCipher = text;
+              try { sessionStorage.setItem('wish-pw', pw); } catch (e) {}
+              enterApp();
+              return done(true);
+            }).catch(function () {
+              if (fromSession) {
+                try { sessionStorage.removeItem('wish-pw'); } catch (e) {}
+              } else {
+                showLockError('口令不对，再想想，或者看看有没有打错。');
+              }
+              return done(false);
+            });
+          }).catch(function () {
+            if (!fromSession) showLockError('暂时打不开，看看网络，再试一次。');
+            return done(false);
+          });
+        }
+
+        $('lockForm').addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          tryUnlock(pwInput.value, false);
+        });
+
+        /* ---------- 两边保持一致 ---------- */
+        function poll() {
+          if (!password || document.visibilityState !== 'visible') return;
+          if (saving || dirty) return;
+          if (!formOverlay.hidden || !confirmOverlay.hidden) return;
+          fetchRemote().then(function (text) {
+            if (!text || text === lastCipher) return;
+            return decryptData(password, text).then(function (remote) {
+              lastCipher = text;
+              if (remote && remote.updatedAt > data.updatedAt) {
+                data = normalize(remote);
+                render();
+              }
+            }).catch(function () { /* 忽略这一轮 */ });
+          }).catch(function () { /* 忽略这一轮 */ });
+        }
+        setInterval(poll, 15000);
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'visible') setTimeout(poll, 400);
+        });
+
+        /* ---------- 渲染 ---------- */
+        var starSvg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.7.8-5 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-5-4.6 6.7-.8z"/></svg>';
+
+        function sortedWishes() {
+          var pending = data.wishes.filter(function (w) { return !w.done; });
+          var done = data.wishes.filter(function (w) { return w.done; });
+          pending.sort(function (a, b) {
+            if (a.date && b.date) return a.date < b.date ? -1 : (a.date > b.date ? 1 : (b.createdAt - a.createdAt));
+            if (a.date) return -1;
+            if (b.date) return 1;
+            return b.createdAt - a.createdAt;
+          });
+          done.sort(function (a, b) {
+            var da = a.doneDate || '', db = b.doneDate || '';
+            if (da !== db) return da < db ? 1 : -1;
+            return (b.updatedAt || 0) - (a.updatedAt || 0);
+          });
+          if (filter === 'pending') return pending;
+          if (filter === 'done') return done;
+          return pending.concat(done);
+        }
+
+        function render() {
+          var total = data.wishes.length;
+          var doneCount = data.wishes.filter(function (w) { return w.done; }).length;
+          var pendingCount = total - doneCount;
+          var pct = total === 0 ? 0 : Math.round(doneCount / total * 100);
+
+          $('doneCount').textContent = doneCount;
+          $('totalCount').textContent = total;
+          $('progressFill').style.width = pct + '%';
+          $('progressBar').setAttribute('aria-valuenow', String(pct));
+          $('progressPct').textContent = total === 0
+            ? '等第一件心愿被记下来'
+            : (doneCount === total ? '全部都实现啦，真好' : '已经点亮了 ' + pct + '%');
+          $('countPending').textContent = pendingCount;
+          $('countDone').textContent = doneCount;
+          $('countAll').textContent = total;
+
+          var list = sortedWishes();
+          wishList.innerHTML = list.map(function (w, idx) {
+            var dateLine = '';
+            if (!w.done && w.date) {
+              var rel = relDay(w.date);
+              var soon = rel.indexOf('今天') > -1 || rel.indexOf('明天') > -1;
+              dateLine = '<span class="wish-date' + (soon ? ' soon' : '') + '">想在 ' + esc(fmtDay(w.date)) + ' 实现 · ' + esc(rel) + '</span>';
+            }
+            return '<li class="wish' + (w.done ? ' is-done' : '') + (w.id === justDoneId ? ' just-done' : '') +
+              '" data-id="' + esc(w.id) + '" style="animation-delay:' + Math.min(idx * 45, 270) + 'ms">' +
+              '<button type="button" class="star-btn" data-action="toggle" aria-label="' +
+                (w.done ? '取消已实现' : '标记已实现') + '：' + esc(w.title) + '">' + starSvg + '</button>' +
+              '<div class="wish-body">' +
+                '<div class="wish-top">' +
+                  '<span class="cat-tag"><span class="cat-dot" style="background:' + catColor(w.cat) + '"></span>' + esc(w.cat || '其他') + '</span>' +
+                  dateLine +
+                '</div>' +
+                '<p class="wish-title">' + esc(w.title) + '</p>' +
+                (w.note ? '<p class="wish-note">' + esc(w.note) + '</p>' : '') +
+                (w.done && w.doneDate ? '<p class="done-line">在 ' + esc(fmtDay(w.doneDate)) + ' 实现啦</p>' : '') +
+                '<div class="wish-actions">' +
+                  '<button type="button" class="mini-btn" data-action="toggle">' + (w.done ? '还没实现' : '实现啦') + '</button>' +
+                  '<button type="button" class="mini-btn" data-action="edit">改一改</button>' +
+                  '<button type="button" class="mini-btn danger" data-action="delete">删除</button>' +
+                '</div>' +
+              '</div>' +
+            '</li>';
+          }).join('');
+          justDoneId = null;
+
+          if (list.length === 0) {
+            var html;
+            if (total === 0) {
+              html = '<div class="ornament" aria-hidden="true">' +
+                '<svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l2.9 6.1 6.7.8-5 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-5-4.6 6.7-.8z"/></svg></div>' +
+                '<h2>还没有心愿呢</h2>' +
+                '<p>她随口说起的想去的地方、想吃的东西、想一起做的事，都可以记在这里。慢慢来，一件一件实现。</p>' +
+                '<button type="button" class="primary-btn" id="emptyAddBtn">添下第一个心愿</button>';
+            } else if (filter === 'pending') {
+              html = '<h2>想做的都实现啦</h2><p>清单上的星星都点亮了。再想想，还有什么想一起做的，添进来吧。</p>';
+            } else if (filter === 'done') {
+              html = '<h2>还没有点亮的星星</h2><p>实现第一件心愿之后，点一下它旁边的星星，就会亮起来。</p>';
+            } else {
+              html = '<h2>这里空空的</h2><p>添一个心愿进来吧。</p>';
+            }
+            emptyState.innerHTML = html;
+            emptyState.hidden = false;
+            var emptyAdd = $('emptyAddBtn');
+            if (emptyAdd) emptyAdd.addEventListener('click', openAddForm);
+          } else {
+            emptyState.hidden = true;
+            emptyState.innerHTML = '';
+          }
+        }
+
+        /* ---------- 筛选 ---------- */
+        document.querySelectorAll('.tabs button').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            filter = btn.getAttribute('data-filter');
+            document.querySelectorAll('.tabs button').forEach(function (b) {
+              b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+            });
+            render();
+          });
+        });
+
+        /* ---------- 表单 ---------- */
+        var catChips = $('catChips');
+        catChips.innerHTML = CATEGORIES.map(function (c) {
+          return '<button type="button" class="chip" data-cat="' + esc(c.name) + '" aria-pressed="false">' +
+            '<span class="cat-dot" style="background:' + c.color + '"></span>' + esc(c.name) + '</button>';
+        }).join('');
+        function paintChips() {
+          catChips.querySelectorAll('.chip').forEach(function (chip) {
+            chip.setAttribute('aria-pressed', chip.getAttribute('data-cat') === selectedCat ? 'true' : 'false');
+          });
+        }
+        catChips.addEventListener('click', function (ev) {
+          var chip = ev.target.closest('.chip');
+          if (!chip) return;
+          selectedCat = chip.getAttribute('data-cat');
+          paintChips();
+        });
+
+        function openForm() {
+          $('formError').hidden = true;
+          formOverlay.hidden = false;
+          paintChips();
+          setTimeout(function () { $('titleInput').focus(); }, 60);
+        }
+        function closeForm() {
+          formOverlay.hidden = true;
+          editingId = null;
+        }
+        function openAddForm() {
+          editingId = null;
+          selectedCat = '想做的';
+          $('formTitle').textContent = '添一个心愿';
+          $('saveFormBtn').textContent = '记下来';
+          $('cancelFormBtn').textContent = '先不添了';
+          $('titleInput').value = '';
+          $('noteInput').value = '';
+          $('dateInput').value = '';
+          openForm();
+        }
+        function openEditForm(wish) {
+          editingId = wish.id;
+          selectedCat = wish.cat || '其他';
+          $('formTitle').textContent = '改一改';
+          $('saveFormBtn').textContent = '就这样';
+          $('cancelFormBtn').textContent = '不改了';
+          $('titleInput').value = wish.title || '';
+          $('noteInput').value = wish.note || '';
+          $('dateInput').value = wish.date || '';
+          openForm();
+        }
+        $('addBtn').addEventListener('click', openAddForm);
+        $('cancelFormBtn').addEventListener('click', closeForm);
+        $('clearDateBtn').addEventListener('click', function () { $('dateInput').value = ''; });
+        formOverlay.addEventListener('click', function (ev) {
+          if (ev.target === formOverlay) closeForm();
+        });
+
+        $('wishForm').addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var title = $('titleInput').value.trim();
+          if (!title) {
+            var err = $('formError');
+            err.textContent = '先写下心愿吧，一句话就好。';
+            err.hidden = false;
+            $('titleInput').focus();
+            return;
+          }
+          var note = $('noteInput').value.trim();
+          var date = $('dateInput').value || '';
+          var now = Date.now();
+          if (editingId) {
+            var found = null;
+            data.wishes.forEach(function (w) { if (w.id === editingId) found = w; });
+            if (found) {
+              found.title = title;
+              found.cat = selectedCat;
+              found.note = note;
+              found.date = date;
+              found.updatedAt = now;
+            }
+          } else {
+            data.wishes.push({
+              id: uid(), title: title, cat: selectedCat, note: note, date: date,
+              done: false, doneDate: '', createdAt: now, updatedAt: now
+            });
+            if (filter === 'done') {
+              filter = 'pending';
+              document.querySelectorAll('.tabs button').forEach(function (b) {
+                b.setAttribute('aria-selected', b.getAttribute('data-filter') === 'pending' ? 'true' : 'false');
+              });
+            }
+          }
+          closeForm();
+          touch();
+        });
+
+        /* ---------- 卡片操作 ---------- */
+        wishList.addEventListener('click', function (ev) {
+          var btn = ev.target.closest('[data-action]');
+          if (!btn) return;
+          var li = ev.target.closest('.wish');
+          if (!li) return;
+          var id = li.getAttribute('data-id');
+          var wish = null;
+          data.wishes.forEach(function (w) { if (w.id === id) wish = w; });
+          if (!wish) return;
+          var action = btn.getAttribute('data-action');
+          if (action === 'toggle') {
+            wish.done = !wish.done;
+            wish.doneDate = wish.done ? todayStr() : '';
+            wish.updatedAt = Date.now();
+            if (wish.done) justDoneId = wish.id;
+            touch();
+          } else if (action === 'edit') {
+            openEditForm(wish);
+          } else if (action === 'delete') {
+            deletingId = wish.id;
+            $('confirmText').textContent = '「' + wish.title + '」删掉之后就找不回来了。';
+            confirmOverlay.hidden = false;
+          }
+        });
+        $('cancelDeleteBtn').addEventListener('click', function () {
+          confirmOverlay.hidden = true;
+          deletingId = null;
+        });
+        confirmOverlay.addEventListener('click', function (ev) {
+          if (ev.target === confirmOverlay) {
+            confirmOverlay.hidden = true;
+            deletingId = null;
+          }
+        });
+        $('confirmDeleteBtn').addEventListener('click', function () {
+          if (deletingId) {
+            data.wishes = data.wishes.filter(function (w) { return w.id !== deletingId; });
+          }
+          confirmOverlay.hidden = true;
+          deletingId = null;
+          touch();
+        });
+        document.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Escape') {
+            if (!formOverlay.hidden) closeForm();
+            if (!confirmOverlay.hidden) { confirmOverlay.hidden = true; deletingId = null; }
+          }
+        });
+
+        /* ---------- 启动 ---------- */
+        var savedPw = null;
+        try { savedPw = sessionStorage.getItem('wish-pw'); } catch (e) {}
+        if (savedPw) {
+          tryUnlock(savedPw, true);
+        } else {
+          setTimeout(function () { pwInput.focus(); }, 300);
+        }
+      })();
+    </script>
+  </body>
+</html>
